@@ -155,6 +155,13 @@ jobs:
           echo "✅ libaom 编译安装完成"
           export PKG_CONFIG_PATH=${{ env.INSTALL_ROOT }}/lib/pkgconfig:$PKG_CONFIG_PATH
           sudo ldconfig
+      - name: 安装预编译 FFmpeg 8.1.1（glibc-packages）
+        if: steps.check_build.outputs.skip_build == 'false'
+        run: |
+          echo "🎬 安装预编译 FFmpeg 8.1.1 (aarch64, Termux glibc ABI)..."
+          sudo mkdir -p "$INSTALL_ROOT"
+          sudo chmod -R 777 /data
+          bash "$GITHUB_WORKSPACE/install_ffmpeg_prebuilt.sh"
       - name: 构建 GStreamer 解码器
         if: steps.check_build.outputs.skip_build == 'false'
         run: |
