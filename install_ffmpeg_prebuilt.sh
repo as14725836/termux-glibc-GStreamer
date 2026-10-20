@@ -156,10 +156,20 @@ for _ in range(12):
             if not src or not os.path.exists(src):
                 unresolved.add(so)
                 continue
+            # 真实文件放到 *.pkgreal，soname 用符号链接指过去。
+            # 这样后面 `meson install` 想装同名 soname 符号链接时（例如 GStreamer
+            # 自带 libpng16 子项目），meson 会先 unlink 现有符号链接再重建；
+            # 若我们直接放普通文件，meson 会报
+            #   ERROR: Destination '.../libpng16.so.16' already exists and is not a symlink
+            real = so + ".pkgreal"
             dst = os.path.join(libdir, so)
+            dstr = os.path.join(libdir, real)
             try:
-                shutil.copyfile(os.path.realpath(src), dst)
-                os.chmod(dst, 0o755)
+                shutil.copyfile(os.path.realpath(src), dstr)
+                os.chmod(dstr, 0o644)
+                if os.path.lexists(dst):
+                    os.unlink(dst)
+                os.symlink(real, dst)
             except Exception:
                 unresolved.add(so)
                 continue
